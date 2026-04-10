@@ -1,11 +1,50 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { supabase } from '../lib/supabase'
+import { supabase, isDemo } from '../lib/supabase'
+import { DEMO_PRODUCTS } from '../lib/demoData'
 
 export function useProducts() {
   const [products, setProducts] = useState([])
   const [loading, setLoading]   = useState(true)
   const [error, setError]       = useState(null)
   const initialLoad = useRef(true)
+  const nextId = useRef(100)
+
+  // ── Demo mode ─────────────────────────────────────────
+  if (isDemo) {
+    const [demoProducts, setDemoProducts] = useState(DEMO_PRODUCTS)
+    const [demoLoading, setDemoLoading] = useState(true)
+
+    useEffect(() => {
+      const t = setTimeout(() => setDemoLoading(false), 600)
+      return () => clearTimeout(t)
+    }, [])
+
+    const createProduct = async (payload) => {
+      const newProduct = { ...payload, id: String(nextId.current++), created_at: new Date().toISOString() }
+      setDemoProducts(prev => [...prev, newProduct])
+    }
+
+    const updateProduct = async (id, payload) => {
+      setDemoProducts(prev => prev.map(p => p.id === id ? { ...p, ...payload } : p))
+    }
+
+    const deleteProduct = async (id) => {
+      setDemoProducts(prev => prev.filter(p => p.id !== id))
+    }
+
+    const deductStock = async (productName, size, qty = 1) => {
+      setDemoProducts(prev => prev.map(p => {
+        if (p.name !== productName) return p
+        const current = p.stock?.[size] ?? 0
+        if (current < qty) throw new Error(`Stock insuficiente para ${productName} talla ${size}`)
+        return { ...p, stock: { ...p.stock, [size]: current - qty } }
+      }))
+    }
+
+    return { products: demoProducts, loading: demoLoading, error: null, createProduct, updateProduct, deleteProduct, deductStock, refetch: () => {} }
+  }
+
+  // ── Supabase mode ─────────────────────────────────────
 
   const fetchProducts = useCallback(async () => {
     if (initialLoad.current) setLoading(true)

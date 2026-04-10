@@ -1,11 +1,43 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { supabase } from '../lib/supabase'
+import { supabase, isDemo } from '../lib/supabase'
+import { DEMO_ORDERS } from '../lib/demoData'
 
 export function useOrders() {
   const [orders, setOrders]   = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError]     = useState(null)
   const initialLoad = useRef(true)
+  const nextId = useRef(100)
+
+  // ── Demo mode ─────────────────────────────────────────
+  if (isDemo) {
+    const [demoOrders, setDemoOrders] = useState(DEMO_ORDERS)
+    const [demoLoading, setDemoLoading] = useState(true)
+
+    useEffect(() => {
+      const t = setTimeout(() => setDemoLoading(false), 600)
+      return () => clearTimeout(t)
+    }, [])
+
+    const createOrder = async (payload) => {
+      const num = demoOrders.length + 1
+      const order_code = `ORD-${String(num).padStart(3, '0')}`
+      const newOrder = { ...payload, id: String(nextId.current++), order_code, created_at: new Date().toISOString() }
+      setDemoOrders(prev => [newOrder, ...prev])
+    }
+
+    const updateOrder = async (id, payload) => {
+      setDemoOrders(prev => prev.map(o => o.id === id ? { ...o, ...payload } : o))
+    }
+
+    const deleteOrder = async (id) => {
+      setDemoOrders(prev => prev.filter(o => o.id !== id))
+    }
+
+    return { orders: demoOrders, loading: demoLoading, error: null, createOrder, updateOrder, deleteOrder, refetch: () => {} }
+  }
+
+  // ── Supabase mode ─────────────────────────────────────
 
   const fetchOrders = useCallback(async () => {
     if (initialLoad.current) setLoading(true)

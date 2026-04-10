@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { Package, ShoppingBag, LayoutDashboard } from 'lucide-react'
+import { isDemo } from '../lib/supabase'
 
 const nav = [
   { to: '/',        label: 'Dashboard',  icon: LayoutDashboard },
@@ -10,6 +11,11 @@ const nav = [
 export default function Layout() {
   return (
     <div className="min-h-screen flex flex-col">
+      {isDemo && (
+        <div className="bg-amber-900/30 border-b border-amber-800/50 text-center py-1.5 text-xs text-amber-300">
+          Modo demo — los datos son de ejemplo y se reinician al recargar
+        </div>
+      )}
       {/* Topbar */}
       <header className="border-b border-outsider-border bg-outsider-dark sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
