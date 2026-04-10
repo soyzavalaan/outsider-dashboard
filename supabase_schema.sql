@@ -39,3 +39,4 @@ create policy "service_role_products" on public.products for all using (true);
 
 -- Habilitar Realtime para el frontend
 alter publication supabase_realtime add table public.orders;
+alter publication supabase_realtime add table public.products;
