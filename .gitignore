@@ -1,0 +1,31 @@
+# Env
+.env
+*.env.local
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+*.swp
+*.swo
+
+# Old root app (deprecated)
+/src/
+/index.html
+/package.json
+/vite.config.js

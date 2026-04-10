@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-outsider-black text-outsider-white font-sans;
+  }
+  * {
+    @apply border-outsider-border;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-outsider-white text-outsider-black px-4 py-2 rounded-lg text-sm font-medium hover:bg-white transition-colors;
+  }
+  .btn-secondary {
+    @apply bg-transparent text-outsider-light border border-outsider-border px-4 py-2 rounded-lg text-sm font-medium hover:bg-outsider-gray transition-colors;
+  }
+  .card {
+    @apply bg-outsider-dark border border-outsider-border rounded-xl p-4;
+  }
+  .input {
+    @apply bg-outsider-gray border border-outsider-border rounded-lg px-3 py-2 text-sm text-outsider-white placeholder-outsider-muted focus:outline-none focus:border-outsider-light transition-colors w-full;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium;
+  }
+}
